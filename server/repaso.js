@@ -122,6 +122,18 @@ Responde SOLO con este JSON: {"tarjetas":[{"pregunta":"...","respuesta":"..."}]}
     return { nivel, proximo };
   }
 
+  // Para el repaso por voz (server/repaso-voz.js). Conocida: materia escolar, curso guardado o con tarjetas.
+  async function pendientes(userId, materia) {
+    const r = raiz(materia);
+    return (await tarjetasDe(userId)).filter((f) => raiz(f.materia) === r && f.proximo <= now());
+  }
+  async function conocida(userId, materia) {
+    if (MATERIAS.test(materia)) return true;
+    const r = raiz(materia);
+    return r.length >= 3 && ((await tarjetasDe(userId)).some((t) => raiz(t.materia) === r)
+      || (await escolar.resumen(userId)).items.some((x) => raiz(x.curso) === r));
+  }
+
   async function vista(userId) {
     const f = await filas(userId);
     const tarjetas = f.filter((x) => x.clase === "tarjeta");
@@ -145,7 +157,7 @@ Responde SOLO con este JSON: {"tarjetas":[{"pregunta":"...","respuesta":"..."}]}
   }
 
   return {
-    vista, planear, repasar, responder,
+    vista, planear, repasar, responder, pendientes, conocida, tarjetas: tarjetasDe,
     async intent({ userId, text, chatSolo, source }) {
       if (chatSolo) return null; // modo Chat: no se ejecutan acciones
       const i = parseRepasoIntent(text);

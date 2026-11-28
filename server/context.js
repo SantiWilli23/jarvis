@@ -41,6 +41,7 @@ import { createEscenas } from "./escenas.js";
 import { createControl } from "./control.js";
 import { createRutinas } from "./rutinas.js";
 import { createRepaso } from "./repaso.js";
+import { createRepasoVoz } from "./repaso-voz.js";
 import { createClaudeTextos } from "./claude-textos.js";
 import { createMemoriaReparto } from "./memoria-reparto.js";
 import { createEscolarCalendario } from "./escolar-calendario.js";
@@ -102,7 +103,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
   const limiter = createLoginLimiter({ db, now });
   const stt = createStt({ apiKey: env.GROQ_API_KEY, fetch: f });
   const websearch = createWebSearch({ providers, quota, config: config.busqueda, fetch: f, env, now });
-  const chat = createChatService({ db, router, privacy, search, tasks, prepare, bus, phone, pc, escenas, persona, webSearch: websearch, agent, getMusic: () => ext?.music, getNav: () => nav, getPro: () => pro, getGithub: () => github, getEscolar: () => escolar, getExtras: () => [control, rutinas, repaso, escolarCalendario, memoriaReparto, funciones], now });
+  const chat = createChatService({ db, router, privacy, search, tasks, prepare, bus, phone, pc, escenas, persona, webSearch: websearch, agent, getMusic: () => ext?.music, getNav: () => nav, getPro: () => pro, getGithub: () => github, getEscolar: () => escolar, getExtras: () => [control, repasoVoz, rutinas, repaso, escolarCalendario, memoriaReparto, funciones], now });
   let ext = null; // conectores de las fases 4-6 (se arman al final)
   const studio = createStudio({ db, config: config.estudio, providers, chat, privacy, now });
   const browser = createBrowser({ db, config: loadJson("browser-sites.json"), agent, chat, privacy, bus, audit, now });
@@ -114,6 +115,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
   const claudeTextos = createClaudeTextos({ db, crypto, bus, agent, audit, getControl: () => control, elegirModelo: (userId, p) => nav.modeloTextos(userId, p), now });
   const rutinas = createRutinas({ db, bus, audit, approvals, escenas, pc, phone, getChat: () => chat, getControl: () => control, getPush: () => push, getNotify: () => ext?.notify, zona: env.ZONA_HORARIA, now });
   const repaso = createRepaso({ db, crypto, escolar, claudeTextos, audit, now });
+  const repasoVoz = createRepasoVoz({ db, repaso, escenas, audit, zona: env.ZONA_HORARIA || undefined, now });
   const memoriaReparto = createMemoriaReparto({ db, notes, inbox, privacy, nav, claudeTextos, audit, bus, agent, getControl: () => control, now });
   const escolarCalendario = createEscolarCalendario({ db, escolar, crypto, approvals, audit, getGoogle: () => ext?.google, getControl: () => control, now });
   const funciones = createFunciones({ db, escolar, audit, fetch: f, zona: env.ZONA_HORARIA || undefined, now });
