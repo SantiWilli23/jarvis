@@ -132,6 +132,16 @@ CREATE TABLE IF NOT EXISTS calificaciones (
   ponderacion REAL,
   created_at INTEGER NOT NULL
 );
+-- Mesada y gastos en pesos enteros (docs/FUNCIONES.md). tipo: gasto | ingreso.
+CREATE TABLE IF NOT EXISTS gastos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  monto INTEGER NOT NULL,
+  detalle TEXT NOT NULL DEFAULT '',
+  tipo TEXT NOT NULL,
+  creado INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gastos_user ON gastos (user_id, tipo, creado);
 CREATE TABLE IF NOT EXISTS reminders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,

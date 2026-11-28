@@ -41,3 +41,14 @@ el redondeo a favor. El promedio general es el promedio de los promedios de cada
 
 Hay que decir "lista". Sin nombre es la de compras. Varias cosas se separan con coma o "y".
 Música, playlists, Spotify, YouTube y Classroom quedan fuera. Sin panel.
+
+## Mesada y gastos (pesos chilenos)
+- "Gasté 2.000 en el kiosco", "gasté dos lucas en micro", "me dieron 10 mil"
+- "¿Cuánto me queda?", "¿cuánto gasté esta semana?" (también hoy, ayer, este mes)
+- "Borra el último gasto", "borra el último ingreso"
+- "Mi mesada es de 10 mil los viernes", "mi mesada es de 20 lucas el 5 de cada mes", "me llegó la mesada", "quita la mesada"
+
+Montos enteros: "2.000", "$1.500", "2 mil", "mil quinientos", "dos lucas", "una luka", "quina" (5.000), "gamba" (100).
+Un número menor que 100 sin "$", "pesos" o "lucas" no se registra, ni lo que hable de horas, minutos, tiempo,
+batería o datos. La mesada es manual; se suma sola solo si se da monto y día, a partir del día siguiente.
+Saldo = ingresos + mesadas sumadas - gastos.
