@@ -4,6 +4,7 @@ import { limpiar, local, sumarDias, fechaCorta, horaTexto, ZONA } from "./comun.
 import { parseRecordatorio, createRecordatorios } from "./recordatorios.js";
 import { createNotas, parseNotas } from "./notas.js";
 import { createClima, parseComuna } from "./clima.js";
+import { createListas, parseListas } from "./listas.js";
 import { leerFecha, esPrueba, materia } from "../escolar-calendario.js";
 
 const SALUDO = /^(?:buenos dias|buen dia)(?:,? (?:oye )?jarvis)?$/;
@@ -16,6 +17,7 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
   const recordatorios = createRecordatorios({ db, audit, zona, now });
   const notas = createNotas({ db, audit, now });
   const clima = createClima({ db, fetch: f, zona, now });
+  const listas = createListas({ db, audit, now });
 
   const corto = (s, n = 50) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
   const diaDicho = (d, hoy) => (d === hoy ? "hoy" : d === sumarDias(hoy, 1) ? "mañana" : `el ${fechaCorta(d)}`);
@@ -58,11 +60,13 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
     }
     const comuna = parseComuna(text);
     const rec = comuna ? null : parseRecordatorio(text, now(), zona);
-    if (chatSolo) return comuna || rec || parseNotas(text) ? salida(MSG_CHAT) : null;
+    if (chatSolo) return comuna || rec || parseNotas(text) || parseListas(text) ? salida(MSG_CHAT) : null;
     if (comuna) return salida(await clima.fijar(userId, comuna));
     if (rec) return salida(await recordatorios.atender(userId, rec));
     const nota = await notas.intent(userId, text);
-    return nota ? salida(nota) : null;
+    if (nota) return salida(nota);
+    const lista = await listas.intent(userId, text);
+    return lista ? salida(lista) : null;
   }
 
   return { intent, resumenDia };

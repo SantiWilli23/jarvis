@@ -452,3 +452,14 @@ CREATE TABLE IF NOT EXISTS control_estado (
   amplio_hasta INTEGER,
   raton_hasta INTEGER
 );
+
+-- Listas habladas (server/funciones/listas.js).
+CREATE TABLE IF NOT EXISTS listas_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  lista TEXT NOT NULL,
+  texto TEXT NOT NULL,
+  hecho INTEGER NOT NULL DEFAULT 0,
+  creado INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_listas_items_user ON listas_items (user_id, lista, id);

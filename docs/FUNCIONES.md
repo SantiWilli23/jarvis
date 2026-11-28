@@ -33,3 +33,11 @@ si no hay ningún canal, se reintenta. Con Render dormido sale al despertar, una
 
 Con ponderaciones, las notas sin porcentaje se reparten lo que falta hasta 100. "Cuánto necesito" no cuenta
 el redondeo a favor. El promedio general es el promedio de los promedios de cada ramo.
+
+## Listas
+- "Anota cartulina en la lista de compras", "agrega pegamento y tijeras a la lista del colegio"
+- "¿Qué hay en la lista de compras?", "muéstrame mi lista"
+- "Borra cartulina de la lista", "vacía la lista de compras"
+
+Hay que decir "lista". Sin nombre es la de compras. Varias cosas se separan con coma o "y".
+Música, playlists, Spotify, YouTube y Classroom quedan fuera. Sin panel.
