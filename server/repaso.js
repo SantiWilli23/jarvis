@@ -4,6 +4,7 @@
 import { Router } from "express";
 import { all, get, run } from "./db/client.js";
 import { plano } from "./escolar-intents.js";
+import { canon } from "./funciones/notas.js";
 
 const DIA = 86_400_000, RETENCION_MS = 30 * DIA;
 const INTERVALOS = [0, 1, 3, 7, 14, 30]; // días según el nivel
@@ -96,6 +97,18 @@ Responde SOLO con este JSON: {"dias":[{"fecha":"AAAA-MM-DD","tareas":["..."]}]}`
     return { mensaje: "Preparo su plan de estudio con Claude en su PC, señor. Aparecerá en Repaso." };
   }
 
+  // Apuntes de fotos ya leídas (fotos.js): material de la misma materia.
+  async function apuntes(userId, materia) {
+    const igual = (s) => raiz(canon(s) ?? s);
+    const out = [];
+    for (const a of await all(db, "SELECT materia, datos FROM apuntes WHERE user_id=? AND estado='listo' ORDER BY id DESC LIMIT 50", [userId])) {
+      if (out.length >= 5) break;
+      if (!a.materia || igual(a.materia) !== igual(materia)) continue;
+      try { const texto = String(crypto.decrypt(a.datos).texto || "").slice(0, 2000); if (texto) out.push({ tipo: "apunte", titulo: "Apunte del alumno", resumen: texto }); } catch { /* clave cambiada */ }
+    }
+    return out;
+  }
+
   async function repasar(userId, materia) {
     materia = corto(materia, 40);
     if (!materia) throw err(400, "falta_materia", "¿Qué materia quiere repasar, señor?");
@@ -103,7 +116,7 @@ Responde SOLO con este JSON: {"dias":[{"fecha":"AAAA-MM-DD","tareas":["..."]}]}`
     const pendientes = (await tarjetasDe(userId)).filter((f) => raiz(f.materia) === r && f.proximo <= now()).length;
     if (pendientes) return { mensaje: `Tiene ${pendientes} tarjetas de ${materia} por repasar, señor. Están en Repaso.` };
     if (await enMarcha(userId, "repaso", materia)) return { mensaje: `Ya estoy preparando el repaso de ${materia}, señor.` };
-    const items = (await escolares(userId)).filter((i) => plano(`${i.curso} ${i.titulo}`).includes(r)).slice(0, 30);
+    const items = [...(await escolares(userId)).filter((i) => plano(`${i.curso} ${i.titulo}`).includes(r)).slice(0, 30), ...(await apuntes(userId, materia))];
     await claudeTextos.encolar({
       userId, tipo: "repaso", meta: { materia },
       texto: pedido(`Crea en español 8 tarjetas de repaso (pregunta y respuesta breve) de la materia indicada en los datos. Usa los temas del material; si no hay material, haz preguntas generales de la materia propias de un escolar.

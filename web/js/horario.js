@@ -44,6 +44,16 @@ function filaBloque(b) {
   return li;
 }
 
+async function leerFoto(archivo) {
+  if (!archivo) return;
+  try {
+    sucio = false;
+    tomar(await api("/horario/foto", { method: "POST", raw: await reducir(archivo), headers: { "content-type": "image/jpeg" } }));
+    aviso = "Foto enviada a Claude en su PC.";
+  } catch (e) { aviso = e.data?.mensaje || "No se pudo subir la foto. Reintente."; }
+  pintar();
+}
+
 function pintar() {
   const panel = $("panel-horario");
   clearTimeout(reloj);
@@ -54,6 +64,10 @@ function pintar() {
   area.setAttribute("aria-label", "Horario pegado");
   area.addEventListener("input", () => { pegado = area.value; });
   hijos.push(fila(area, boton("Leer con Claude", () => cambiar({ pegado }, "Enviado a Claude en su PC."))));
+  const archivo = el("input");
+  archivo.type = "file"; archivo.accept = "image/*"; archivo.hidden = true;
+  archivo.addEventListener("change", () => leerFoto(archivo.files?.[0]));
+  hijos.push(archivo, fila(boton("Leer una foto del horario", () => archivo.click())));
   if (!datos.pc) hijos.push(el("p", "mem", "El PC está apagado o en pausa: el texto pegado no se puede leer ahora. Puede anotar las clases a mano."));
   if (datos.trabajo) hijos.push(el("p", "mem", datos.trabajo.mensaje));
   if (aviso) hijos.push(el("p", "mem", aviso));

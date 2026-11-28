@@ -9,7 +9,7 @@ let visible = false, reloj = null;
 const abiertos = new Set();
 const msg = (t) => { $("foto-msg").textContent = t || ""; };
 
-async function reducir(archivo) {
+export async function reducir(archivo) {
   const img = await createImageBitmap(archivo, { imageOrientation: "from-image" });
   const k = Math.min(1, LADO / Math.max(img.width, img.height));
   const c = el("canvas");

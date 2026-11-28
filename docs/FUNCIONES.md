@@ -70,7 +70,7 @@ en "Estudiar". No hay pausa. Cancelar no detiene un temporizador ya puesto en el
 - "Estoy de vacaciones", "volví a clases"
 
 También se carga en /m, en Más, Horario: a mano, o pegando el texto para que lo lea Claude en el PC y luego
-confirmarlo. De 1 a 6 se entiende la tarde. Sale en "buenos días". Es contenido escolar: la respuesta no queda en
+confirmarlo; también sirve una foto del horario. "Qué llevar" incluye la lista "colegio". De 1 a 6 se entiende la tarde. Sale en "buenos días". Es contenido escolar: la respuesta no queda en
 la conversación, y al Atajo y a Telegram solo va cuántas clases hay. "¿Qué tengo mañana?" no es del horario.
 
 ## Fotos de estudio y apuntes
@@ -86,6 +86,7 @@ queda cifrado hasta que lo borre. En el Atajo y en Telegram no viaja contenido. 
 - "Pregúntame de historia", "hazme preguntas de biología"
 - Durante el repaso: "no sé", "paso", "repite", "¿cuál era la respuesta?", "terminamos", "basta"
 
+Al pedirlas, Claude usa también los apuntes de fotos de esa materia.
 Usa las tarjetas pendientes de Repaso; si no hay, las pide a Claude en el PC (hay que repetir la frase al rato).
 Corrige sin modelo, por palabras clave y números; si duda, pregunta si cuenta. La fallada vuelve una vez al final y la
 nota cuenta el primer intento. Otra orden o una frase muy larga sale del repaso; caduca a los 5 minutos. Solo web y PC.

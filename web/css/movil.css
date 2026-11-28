@@ -214,3 +214,15 @@ body.movil .mpro-say button.mic { min-width: 44px; display: grid; place-items: c
 body.movil .mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 body.movil .mpro-say button.mic[aria-pressed="true"] { border-color: var(--red); color: var(--used); }
 body.movil .pro-leer { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: 13px; color: var(--dim); }
+
+/* ---------- panel Horario ---------- */
+body.movil #panel-horario { display: grid; gap: 10px; }
+body.movil #panel-horario[hidden] { display: none; }
+body.movil #panel-horario h2 { margin: 0; }
+body.movil #panel-horario p { margin: 0; }
+body.movil #panel-horario ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+body.movil #panel-horario input, body.movil #panel-horario select, body.movil #panel-horario textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--fg); background: var(--input-bg); border: 1px solid var(--line); color-scheme: dark; }
+body.movil #panel-horario .menu button { text-align: center; background: color-mix(in srgb, var(--cyan) 14%, var(--panel)); }
+body.movil #panel-horario li { padding: 8px; border: 1px solid var(--line); }
+body.movil #panel-horario li .menu { grid-template-columns: 1fr 1fr; }
+body.movil #panel-horario li .menu > :nth-child(-n+2), body.movil #panel-horario li .menu > :nth-child(5), body.movil #panel-horario li .menu > button { grid-column: 1 / -1; }
