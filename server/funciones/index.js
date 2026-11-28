@@ -1,9 +1,10 @@
-// Funciones sin modelo (docs/FUNCIONES.md): buenos días, recordatorios, notas y comuna.
+// Funciones sin modelo (docs/FUNCIONES.md): buenos días, recordatorios, notas, comuna y mesada.
 // Todo sale como privado: no entra al historial de otros modelos ni usa voces en la nube.
 import { limpiar, local, sumarDias, fechaCorta, horaTexto, ZONA } from "./comun.js";
 import { parseRecordatorio, createRecordatorios } from "./recordatorios.js";
 import { createNotas, parseNotas } from "./notas.js";
 import { createClima, parseComuna } from "./clima.js";
+import { createMesada, parseMesada } from "./mesada.js";
 import { leerFecha, esPrueba, materia } from "../escolar-calendario.js";
 
 const SALUDO = /^(?:buenos dias|buen dia)(?:,? (?:oye )?jarvis)?$/;
@@ -16,6 +17,7 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
   const recordatorios = createRecordatorios({ db, audit, zona, now });
   const notas = createNotas({ db, audit, now });
   const clima = createClima({ db, fetch: f, zona, now });
+  const mesada = createMesada({ db, audit, zona, now });
 
   const corto = (s, n = 50) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
   const diaDicho = (d, hoy) => (d === hoy ? "hoy" : d === sumarDias(hoy, 1) ? "mañana" : `el ${fechaCorta(d)}`);
@@ -58,11 +60,14 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
     }
     const comuna = parseComuna(text);
     const rec = comuna ? null : parseRecordatorio(text, now(), zona);
-    if (chatSolo) return comuna || rec || parseNotas(text) ? salida(MSG_CHAT) : null;
+    if (chatSolo) return comuna || rec || parseNotas(text) || parseMesada(text) ? salida(MSG_CHAT) : null;
     if (comuna) return salida(await clima.fijar(userId, comuna));
     if (rec) return salida(await recordatorios.atender(userId, rec));
     const nota = await notas.intent(userId, text);
-    return nota ? salida(nota) : null;
+    if (nota) return salida(nota);
+    // Mesada y gastos.
+    const plata = parseMesada(text);
+    return plata ? salida(await mesada.atender(userId, plata)) : null;
   }
 
   return { intent, resumenDia };
