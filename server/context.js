@@ -95,7 +95,9 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
     return claudeIds(loadProConfig()).includes(barato) ? [] : [barato];
   }, modeloCapturas: () => nav.modeloCapturas(), now });
   const pc = createPcQueue({ db, bus, approvals, audit, agent, config: loadJson("pc-actions.json"), now });
-  const escenas = createEscenas({ config: loadJson("escenas.json"), pc, phone, audit });
+  const escenas = createEscenas({ config: loadJson("escenas.json"), pc, phone, audit,
+    // "Modo estudio" además registra la sesión. funciones se arma más abajo; esto solo se llama al lanzar.
+    alLanzar: async ({ id, ...c }) => { if (id === "modo_estudio") await funciones.estudio.alEscena(c.userId, c); } });
   const github = createGitHub({ env, fetch: f, now });
   const pro = createPro({ github: () => github, browser: () => browser, chat: () => chat, db, bus, agent, approvals, audit, permissions, now, quota, groq: () => providers.groq });
   const sessions = createSessions({ db, now });
@@ -116,7 +118,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
   const repaso = createRepaso({ db, crypto, escolar, claudeTextos, audit, now });
   const memoriaReparto = createMemoriaReparto({ db, notes, inbox, privacy, nav, claudeTextos, audit, bus, agent, getControl: () => control, now });
   const escolarCalendario = createEscolarCalendario({ db, escolar, crypto, approvals, audit, getGoogle: () => ext?.google, getControl: () => control, now });
-  const funciones = createFunciones({ db, escolar, audit, fetch: f, zona: env.ZONA_HORARIA || undefined, now });
+  const funciones = createFunciones({ db, escolar, pc, audit, fetch: f, zona: env.ZONA_HORARIA || undefined, now });
   const conversa = createConversa({ db, env, fetch: f, config: config.voz.live, persona, control, audit, now });
   const mcp = createMcp({ db, notes, search, privacy, sessions, limiter, audit, env, now });
   const tts = createTts({ db, env, fetch: f, config: config.voz, privacy, now,

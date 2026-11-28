@@ -90,6 +90,7 @@ export function createApp(ctx) {
   api.use("/repaso", auth, de(ctx.repaso, "routes"));
   api.use("/textos", auth, de(ctx.claudeTextos, "routes"));
   api.use("/memoria-reparto", auth, de(ctx.memoriaReparto, "routes"));
+  api.use("/estudio", auth, de(ctx.funciones?.estudio, "routes")); // modo estudio (docs/FUNCIONES.md)
   api.use("/nav", auth, navRoutes(ctx));        // historial y cancelar del navegador de Claude
   api.use("/github", auth, githubRoutes(ctx));
   api.use("/pro", auth, proRoutes(ctx));

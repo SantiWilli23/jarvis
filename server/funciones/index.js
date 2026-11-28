@@ -4,6 +4,7 @@ import { limpiar, local, sumarDias, fechaCorta, horaTexto, ZONA } from "./comun.
 import { parseRecordatorio, createRecordatorios } from "./recordatorios.js";
 import { createNotas, parseNotas } from "./notas.js";
 import { createClima, parseComuna } from "./clima.js";
+import { createEstudio, parseEstudio } from "./estudio.js";
 import { leerFecha, esPrueba, materia } from "../escolar-calendario.js";
 
 const SALUDO = /^(?:buenos dias|buen dia)(?:,? (?:oye )?jarvis)?$/;
@@ -12,10 +13,11 @@ const MSG_CHAT = "En modo Chat no hago acciones, señor. Cambie a modo IA y vuel
 const GUARDADO = "(Aquí le di al señor el resumen del día. No se guarda en la conversación.)";
 const VENTANA = 7;
 
-export function createFunciones({ db, escolar = null, audit = null, fetch: f, zona = ZONA, now = () => Date.now() }) {
+export function createFunciones({ db, escolar = null, pc = null, audit = null, fetch: f, zona = ZONA, now = () => Date.now() }) {
   const recordatorios = createRecordatorios({ db, audit, zona, now });
   const notas = createNotas({ db, audit, now });
   const clima = createClima({ db, fetch: f, zona, now });
+  const estudio = createEstudio({ db, pc, audit, zona, now });
 
   const corto = (s, n = 50) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
   const diaDicho = (d, hoy) => (d === hoy ? "hoy" : d === sumarDias(hoy, 1) ? "mañana" : `el ${fechaCorta(d)}`);
@@ -50,7 +52,7 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
   }
 
   // Enganche del chat (docs/CONTROL.md). null = la frase no es de aquí y sigue su camino normal.
-  async function intent({ userId, text, chatSolo = false, source = "texto" }) {
+  async function intent({ userId, text, conversationId = null, deviceId = null, chatSolo = false, source = "texto" }) {
     const salida = (reply, extra = {}) => ({ status: "funcion", private: true, reply, ...extra });
     if (esBuenosDias(text)) {
       if (chatSolo) return null; // modo Chat: es solo un saludo
@@ -58,12 +60,19 @@ export function createFunciones({ db, escolar = null, audit = null, fetch: f, zo
     }
     const comuna = parseComuna(text);
     const rec = comuna ? null : parseRecordatorio(text, now(), zona);
+    // Estudio: "¿cuánto me queda?" solo es suyo con una sesión en marcha.
+    const est = comuna || rec ? null : parseEstudio(text);
+    if (chatSolo && est && (est.op !== "queda" || await estudio.activa(userId))) return salida(MSG_CHAT);
     if (chatSolo) return comuna || rec || parseNotas(text) ? salida(MSG_CHAT) : null;
     if (comuna) return salida(await clima.fijar(userId, comuna));
     if (rec) return salida(await recordatorios.atender(userId, rec));
     const nota = await notas.intent(userId, text);
-    return nota ? salida(nota) : null;
+    if (nota) return salida(nota);
+    // Estudio
+    const e = est ? await estudio.atender(userId, est, { source, conversationId, deviceId }) : null;
+    if (e) return salida(e.reply, e.temporizador_min ? { temporizador_min: e.temporizador_min } : {});
+    return null;
   }
 
-  return { intent, resumenDia };
+  return { intent, resumenDia, estudio };
 }

@@ -64,7 +64,7 @@ export function resumir(nombre, lanzadas, fallidas) {
   return partes.join(" ");
 }
 
-export function createEscenas({ config, pc, phone, audit = null }) {
+export function createEscenas({ config, pc, phone, audit = null, alLanzar = null }) {
   const colas = { pc, phone };
   const { escenas, rechazadas } = cargarEscenas(config, colas);
   for (const r of rechazadas) console.warn(`[escenas] «${r.id}» rechazada: ${r.motivo}`);
@@ -95,6 +95,8 @@ export function createEscenas({ config, pc, phone, audit = null }) {
         if (out.ok) lanzadas.push({ ...item, id: out.item.id });
         else fallidas.push({ ...item, error: out.error });
       }
+      try { await alLanzar?.({ userId, id: e.id, source, conversationId, deviceId }); }
+      catch (err) { console.error("[escenas]", err.message); }
       await audit?.log({ userId, action: "escena.lanzada", detail: `${e.id} (${source}) ok ${lanzadas.length} fallo ${fallidas.length}` });
       return { ok: lanzadas.length > 0, escena: e.id, lanzadas, fallidas, resumen: resumir(e.nombre, lanzadas, fallidas) };
     },

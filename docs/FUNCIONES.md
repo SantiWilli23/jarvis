@@ -33,3 +33,13 @@ si no hay ningún canal, se reintenta. Con Render dormido sale al despertar, una
 
 Con ponderaciones, las notas sin porcentaje se reparten lo que falta hasta 100. "Cuánto necesito" no cuenta
 el redondeo a favor. El promedio general es el promedio de los promedios de cada ramo.
+
+## Modo estudio
+- "A estudiar 25 minutos", "estudiemos 40 minutos de mate", "pomodoro" (25 y 5 de descanso)
+- "¿Cuánto me queda?" (solo con una sesión en marcha), "terminé de estudiar", "cancela el estudio"
+- "¿Cuál es mi racha?"
+
+El aviso del final es un recordatorio normal; con el PC encendido también pone su temporizador, y el Atajo recibe
+`temporizador_min`. "A estudiar" o "modo estudio" sin minutos siguen lanzando la escena, que además registra 50
+minutos. La racha son días seguidos (hora de Chile) con al menos una sesión completa. En /m la cuenta regresiva está
+en "Estudiar". No hay pausa. Cancelar no detiene un temporizador ya puesto en el PC o el iPhone.

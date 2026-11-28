@@ -39,6 +39,9 @@ Abra la app **Atajos**, toque **+** y póngale de nombre **Jarvis**. Añada los 
    1. **Obtener valor del diccionario**: la clave `speak`, en "Contenido de URL".
    2. **Si** `speak` **tiene algún valor**: **Hablar texto** con `speak`, en español.
    3. En su "Si no": **Mostrar alerta** con "Contenido de URL" (para ver qué pasó) y **Detener este atajo**.
+   Modo estudio: antes de **Finalizar repetición** añada **Obtener valor del diccionario**, clave
+   `temporizador_min`, en "Contenido de URL". Si hay temporizador_min, Iniciar temporizador: **Si** ese valor
+   **tiene algún valor**, dentro **Iniciar temporizador** con esos minutos; después, **Finalizar si**.
 8. Compruebe que cada **Si** tiene su **Finalizar si** y que debajo de todo queda **Finalizar repetición**.
 
 Para terminar la conversación, quédese callado. Si el Atajo no se detiene solo, toque el botón de parar.
