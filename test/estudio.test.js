@@ -47,7 +47,7 @@ async function levantar() {
 
 test("estudio: sesión, aviso, cancelar y privacidad", async () => {
   const { db, reloj, decir, sesiones, avisos } = await levantar();
-  assert.notEqual((await decir("¿cuánto me queda?")).status, "funcion");
+  assert.doesNotMatch((await decir("¿cuánto me queda?")).reply, /minutos/); // sin sesión responde mesada
   const r = await decir("a estudiar 25 minutos");
   assert.deepEqual([r.status, r.private, r.temporizador_min], ["funcion", true, 25]);
   const [a] = await avisos();
