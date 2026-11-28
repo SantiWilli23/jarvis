@@ -33,3 +33,13 @@ si no hay ningún canal, se reintenta. Con Render dormido sale al despertar, una
 
 Con ponderaciones, las notas sin porcentaje se reparten lo que falta hasta 100. "Cuánto necesito" no cuenta
 el redondeo a favor. El promedio general es el promedio de los promedios de cada ramo.
+
+## Horario de clases
+- "¿Qué me toca mañana?", "¿qué tengo el jueves?", "¿a qué hora entro mañana?", "¿cuándo tengo historia?"
+- "El lunes tengo matemática de 8 a 9:30 y lenguaje de 9:45 a 11" (reemplaza solo lo que se cruza en hora)
+- "Para educación física llevo buzo", "¿qué tengo que llevar mañana?"
+- "Estoy de vacaciones", "volví a clases"
+
+También se carga en /m, en Más, Horario: a mano, o pegando el texto para que lo lea Claude en el PC y luego
+confirmarlo. De 1 a 6 se entiende la tarde. Sale en "buenos días". Es contenido escolar: la respuesta no queda en
+la conversación, y al Atajo y a Telegram solo va cuántas clases hay. "¿Qué tengo mañana?" no es del horario.

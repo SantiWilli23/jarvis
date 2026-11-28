@@ -45,7 +45,7 @@ export function elegirModelo({ tipo, sitio, perfil, consulta = "", continuacion 
 
 const FORMAL = /\b(formal|carta|informe|ensayo|solicitud|correo|oficio|curriculum)\b/;
 const CODIGO = /```|\b(codigo|javascript|python|sql|html|css|function|script)\b|=>|\bconst \w+ =/;
-const TIPOS_COLEGIO = new Set(["plan", "repaso"]); // los de server/repaso.js salen de lo escolar
+const TIPOS_COLEGIO = new Set(["plan", "repaso", "horario"]); // salen de lo escolar (repaso.js y funciones/horario.js)
 
 // Pedidos de texto sin herramientas: Haiku solo si es corto, informal, sin código y no es del colegio.
 export function elegirModeloTextos({ tipo = "", texto = "", cfg = null } = {}) {

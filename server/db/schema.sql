@@ -452,3 +452,15 @@ CREATE TABLE IF NOT EXISTS control_estado (
   amplio_hasta INTEGER,
   raton_hasta INTEGER
 );
+
+-- Horario de clases (server/funciones/horario.js). dia: 1 lunes a 7 domingo; horas HH:MM.
+CREATE TABLE IF NOT EXISTS horario_bloques (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  dia INTEGER NOT NULL,
+  inicio TEXT NOT NULL,
+  fin TEXT NOT NULL,
+  ramo TEXT NOT NULL,
+  sala TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_horario_user ON horario_bloques (user_id, dia, inicio);
