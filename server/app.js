@@ -88,6 +88,7 @@ export function createApp(ctx) {
   api.use("/conversa", auth, de(ctx.conversa, "routes")); // charla en vivo (docs/CONVERSA.md)
   api.use("/rutinas", auth, de(ctx.rutinas, "routes"));
   api.use("/repaso", auth, de(ctx.repaso, "routes"));
+  api.use("/horario", auth, de(ctx.funciones?.horario, "routes")); // horario de clases (docs/FUNCIONES.md)
   api.use("/textos", auth, de(ctx.claudeTextos, "routes"));
   api.use("/memoria-reparto", auth, de(ctx.memoriaReparto, "routes"));
   api.use("/estudio", auth, de(ctx.funciones?.estudio, "routes")); // modo estudio (docs/FUNCIONES.md)

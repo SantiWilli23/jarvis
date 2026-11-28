@@ -7,6 +7,7 @@ import { createClima, parseComuna } from "./clima.js";
 import { createListas, parseListas } from "./listas.js";
 import { createMesada, parseMesada } from "./mesada.js";
 import { createEstudio, parseEstudio } from "./estudio.js";
+import { createHorario, parseHorario } from "./horario.js";
 import { leerFecha, esPrueba, materia } from "../escolar-calendario.js";
 
 const SALUDO = /^(?:buenos dias|buen dia)(?:,? (?:oye )?jarvis)?$/;
@@ -15,13 +16,14 @@ const MSG_CHAT = "En modo Chat no hago acciones, señor. Cambie a modo IA y vuel
 const GUARDADO = "(Aquí le di al señor el resumen del día. No se guarda en la conversación.)";
 const VENTANA = 7;
 
-export function createFunciones({ db, escolar = null, pc = null, audit = null, fetch: f, zona = ZONA, now = () => Date.now() }) {
+export function createFunciones({ db, escolar = null, pc = null, audit = null, crypto = null, claudeTextos = null, fetch: f, zona = ZONA, now = () => Date.now() }) {
   const recordatorios = createRecordatorios({ db, audit, zona, now });
   const notas = createNotas({ db, audit, now });
   const clima = createClima({ db, fetch: f, zona, now });
   const listas = createListas({ db, audit, now });
   const mesada = createMesada({ db, audit, zona, now });
   const estudio = createEstudio({ db, pc, audit, zona, now });
+  const horario = createHorario({ db, crypto, claudeTextos, recordatorios, audit, zona, now });
 
   const corto = (s, n = 50) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
   const diaDicho = (d, hoy) => (d === hoy ? "hoy" : d === sumarDias(hoy, 1) ? "mañana" : `el ${fechaCorta(d)}`);
@@ -47,12 +49,12 @@ export function createFunciones({ db, escolar = null, pc = null, audit = null, f
 
   async function resumenDia(userId, reservado = false) {
     const hoy = local(now(), zona).dia;
-    const [tiempo, colegio, pend] = await Promise.all([clima.hoy(userId), delColegio(userId, hoy, reservado), recordatorios.pendientes(userId)]);
+    const [tiempo, colegio, pend, clases] = await Promise.all([clima.hoy(userId), delColegio(userId, hoy, reservado), recordatorios.pendientes(userId), horario.delDia(userId, reservado)]);
     const deHoy = pend.filter((r) => local(Number(r.due_at), zona).dia <= hoy);
     const rec = deHoy.length
       ? `Recordatorios de hoy: ${deHoy.slice(0, 3).map((r) => { const a = local(Number(r.due_at), zona); return `${Number(r.due_at) < now() ? "atrasado" : horaTexto(a.h, a.min)}, ${corto(r.text, 40)}`; }).join("; ")}${deHoy.length > 3 ? ` y ${deHoy.length - 3} más` : ""}.`
       : "Sin recordatorios para hoy.";
-    return ["Buenos días, señor.", tiempo, ...colegio, rec].join(" ");
+    return ["Buenos días, señor.", tiempo, ...(clases ? [clases] : []), ...colegio, rec].join(" ");
   }
 
   // Enganche del chat (docs/CONTROL.md). null = la frase no es de aquí y sigue su camino normal.
@@ -67,7 +69,7 @@ export function createFunciones({ db, escolar = null, pc = null, audit = null, f
     // Estudio: "¿cuánto me queda?" solo es suyo con una sesión en marcha.
     const est = comuna || rec ? null : parseEstudio(text);
     const esEstudio = chatSolo && est && (est.op !== "queda" || await estudio.activa(userId));
-    if (chatSolo) return comuna || rec || parseNotas(text) || esEstudio || parseListas(text) || parseMesada(text) ? salida(MSG_CHAT) : null;
+    if (chatSolo) return comuna || rec || parseNotas(text) || esEstudio || parseListas(text) || parseMesada(text) || parseHorario(text) ? salida(MSG_CHAT) : null;
     if (comuna) return salida(await clima.fijar(userId, comuna));
     if (rec) return salida(await recordatorios.atender(userId, rec));
     const nota = await notas.intent(userId, text);
@@ -80,8 +82,11 @@ export function createFunciones({ db, escolar = null, pc = null, audit = null, f
     if (lista) return salida(lista);
     // Mesada y gastos.
     const plata = parseMesada(text);
-    return plata ? salida(await mesada.atender(userId, plata)) : null;
+    if (plata) return salida(await mesada.atender(userId, plata));
+    // Horario de clases.
+    const clases = await horario.intent(userId, text, source);
+    return clases ? salida(clases.reply, { guardar: clases.guardar }) : null;
   }
 
-  return { intent, resumenDia, estudio };
+  return { intent, resumenDia, estudio, horario };
 }

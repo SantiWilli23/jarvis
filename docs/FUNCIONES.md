@@ -62,3 +62,13 @@ El aviso del final es un recordatorio normal; con el PC encendido también pone 
 `temporizador_min`. "A estudiar" o "modo estudio" sin minutos siguen lanzando la escena, que además registra 50
 minutos. La racha son días seguidos (hora de Chile) con al menos una sesión completa. En /m la cuenta regresiva está
 en "Estudiar". No hay pausa. Cancelar no detiene un temporizador ya puesto en el PC o el iPhone.
+
+## Horario de clases
+- "¿Qué me toca mañana?", "¿qué tengo el jueves?", "¿a qué hora entro mañana?", "¿cuándo tengo historia?"
+- "El lunes tengo matemática de 8 a 9:30 y lenguaje de 9:45 a 11" (reemplaza solo lo que se cruza en hora)
+- "Para educación física llevo buzo", "¿qué tengo que llevar mañana?"
+- "Estoy de vacaciones", "volví a clases"
+
+También se carga en /m, en Más, Horario: a mano, o pegando el texto para que lo lea Claude en el PC y luego
+confirmarlo. De 1 a 6 se entiende la tarde. Sale en "buenos días". Es contenido escolar: la respuesta no queda en
+la conversación, y al Atajo y a Telegram solo va cuántas clases hay. "¿Qué tengo mañana?" no es del horario.

@@ -484,3 +484,14 @@ CREATE TABLE IF NOT EXISTS listas_items (
   creado INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_listas_items_user ON listas_items (user_id, lista, id);
+-- Horario de clases (server/funciones/horario.js). dia: 1 lunes a 7 domingo; horas HH:MM.
+CREATE TABLE IF NOT EXISTS horario_bloques (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  dia INTEGER NOT NULL,
+  inicio TEXT NOT NULL,
+  fin TEXT NOT NULL,
+  ramo TEXT NOT NULL,
+  sala TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_horario_user ON horario_bloques (user_id, dia, inicio);
