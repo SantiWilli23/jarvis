@@ -94,6 +94,19 @@
   <div class="grip" aria-hidden="true"></div>
   <div class="body">
       <h1 class="vt">Estudiar</h1>
+      <div class="panel" id="panel-fotos">
+        <h2>Foto <em>la lee Claude en su PC</em></h2>
+        <div class="esc-form">
+          <label for="foto-materia">Materia</label>
+          <div><input type="text" id="foto-materia" maxlength="40" autocomplete="off" placeholder="historia">
+            <select id="foto-modo" class="motor" aria-label="Qué hacer con la foto"><option value="explicar">Explicar</option><option value="apunte">Apunte</option></select></div>
+        </div>
+        <input type="file" id="foto-archivo" accept="image/*" capture="environment" hidden>
+        <button type="button" class="big" id="foto-tomar">Foto</button>
+        <p class="vmsg" id="foto-msg" role="status"></p>
+        <h2>Apuntes</h2>
+        <ul class="tarjetas" id="foto-lista" aria-label="Apuntes"></ul>
+      </div>
       <div class="esc-botones">
         <button type="button" class="big" data-esc="classroom">Revisar Classroom</button>
         <button type="button" class="big" data-esc="lirmi">Revisar Lirmi</button>
@@ -340,6 +353,7 @@
 <script type="module" src="js/registro.js"></script>
 <script type="module" src="js/rutinas.js"></script>
 <script type="module" src="js/repaso.js"></script>
+<script type="module" src="js/fotos.js"></script>
 <script type="module" src="js/memoria.js"></script>
 </body>
 </html>

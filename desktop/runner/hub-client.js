@@ -27,7 +27,7 @@ export function createHubClient({ baseUrl, token, fetchFn = fetch }) {
     pcNext: () => call("/pc/next", { body: {} }),
     pcResult: (id, out) => call(`/pc/${id}/result`, { body: out }),
     // Claude sin herramientas, memoria y registro de acciones (docs/CONTROL.md, docs/MEMORIA.md)
-    textosClaim: () => call("/textos/claim", { body: {} }),
+    textosClaim: () => call("/textos/claim", { body: { imagenes: true } }), // esta app sabe pasar imágenes a Claude
     textosResult: (id, out) => call(`/textos/${id}/result`, { body: out }),
     memoriaProponer: (nota) => call("/memoria/proponer", { body: nota }),
     controlLog: (entrada) => call("/control/log", { body: entrada }),

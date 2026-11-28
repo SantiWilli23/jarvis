@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildTextosArgs } from "./claude-args.js";
+import { buildDescribeStdin } from "./pc-capture.js";
 import { runClaude as realRun, resolveClaude as realResolve, TTL_CORTO } from "./claude-runner.js";
 import { controlState } from "./control-state.js";
 
@@ -29,7 +30,10 @@ export function createTextosWorker({ hub, claude = null, runClaude = realRun, re
       log(`Texto #${task.id} (${task.tipo})`);
       cwd = mkdtempSync(join(tmpdir(), "jarvis-textos-"));
       const r = await runClaude({
-        ...bin, args: buildTextosArgs({ model: task.modelo || model }), stdin: Buffer.from(String(task.texto), "utf8"), cwd,
+        ...bin, cwd,
+        // Con imagen: entrada stream-json (imagen + pedido) y siempre sonnet.
+        args: buildTextosArgs({ model: task.imagen ? "sonnet" : task.modelo || model, imagen: !!task.imagen }),
+        stdin: task.imagen ? buildDescribeStdin(Buffer.from(String(task.imagen), "base64"), String(task.texto)) : Buffer.from(String(task.texto), "utf8"),
         env: { ...process.env, ...TTL_CORTO },
         signal: abort.signal, killTree: true, timeoutMs,
         onMessage: (m) => { if (m.type === "assistant" && m.message?.content?.some((b) => b.type === "tool_use")) { herramienta = true; abort.abort(); } },

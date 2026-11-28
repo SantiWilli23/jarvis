@@ -33,3 +33,12 @@ si no hay ningún canal, se reintenta. Con Render dormido sale al despertar, una
 
 Con ponderaciones, las notas sin porcentaje se reparten lo que falta hasta 100. "Cuánto necesito" no cuenta
 el redondeo a favor. El promedio general es el promedio de los promedios de cada ramo.
+
+## Fotos de estudio y apuntes
+En /m, hoja Estudiar: elija materia y "Explicar" o "Apunte", y toque "Foto".
+- "Explícame esta foto", "guárdala como apunte de historia"
+- "¿Qué decía la foto de historia?", "mis apuntes de química"
+
+La lee solo Claude en su PC (nunca Gemini, Groq ni otros). La foto se reduce en el teléfono (sin EXIF ni GPS), se
+guarda cifrada y se borra al leerla; sin leer, caduca a los 30 días. Con el PC apagado queda en espera. El texto
+queda cifrado hasta que lo borre. En el Atajo y en Telegram no viaja contenido. Requiere la app del PC actualizada.

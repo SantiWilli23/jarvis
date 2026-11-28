@@ -452,3 +452,17 @@ CREATE TABLE IF NOT EXISTS control_estado (
   amplio_hasta INTEGER,
   raton_hasta INTEGER
 );
+
+-- Fotos de estudio y apuntes. titulo, datos e imagen van cifrados; la imagen se borra al procesarla.
+CREATE TABLE IF NOT EXISTS apuntes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  materia TEXT NOT NULL DEFAULT '',
+  titulo TEXT,
+  datos TEXT,
+  imagen TEXT,
+  estado TEXT NOT NULL DEFAULT 'espera',
+  textos_id INTEGER,
+  creado INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_apuntes_user ON apuntes (user_id, estado, id);

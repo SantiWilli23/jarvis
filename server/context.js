@@ -47,6 +47,7 @@ import { createEscolarCalendario } from "./escolar-calendario.js";
 import { createMcp } from "./mcp/index.js";
 import { createConversa } from "./conversa.js";
 import { createFunciones } from "./funciones/index.js";
+import { createFotos } from "./fotos.js";
 
 const cfgPath = (f) => fileURLToPath(new URL(`../config/${f}`, import.meta.url));
 export const loadJson = (f) => JSON.parse(readFileSync(cfgPath(f), "utf8"));
@@ -102,7 +103,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
   const limiter = createLoginLimiter({ db, now });
   const stt = createStt({ apiKey: env.GROQ_API_KEY, fetch: f });
   const websearch = createWebSearch({ providers, quota, config: config.busqueda, fetch: f, env, now });
-  const chat = createChatService({ db, router, privacy, search, tasks, prepare, bus, phone, pc, escenas, persona, webSearch: websearch, agent, getMusic: () => ext?.music, getNav: () => nav, getPro: () => pro, getGithub: () => github, getEscolar: () => escolar, getExtras: () => [control, rutinas, repaso, escolarCalendario, memoriaReparto, funciones], now });
+  const chat = createChatService({ db, router, privacy, search, tasks, prepare, bus, phone, pc, escenas, persona, webSearch: websearch, agent, getMusic: () => ext?.music, getNav: () => nav, getPro: () => pro, getGithub: () => github, getEscolar: () => escolar, getExtras: () => [control, rutinas, repaso, escolarCalendario, memoriaReparto, fotos, funciones], now });
   let ext = null; // conectores de las fases 4-6 (se arman al final)
   const studio = createStudio({ db, config: config.estudio, providers, chat, privacy, now });
   const browser = createBrowser({ db, config: loadJson("browser-sites.json"), agent, chat, privacy, bus, audit, now });
@@ -117,6 +118,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
   const memoriaReparto = createMemoriaReparto({ db, notes, inbox, privacy, nav, claudeTextos, audit, bus, agent, getControl: () => control, now });
   const escolarCalendario = createEscolarCalendario({ db, escolar, crypto, approvals, audit, getGoogle: () => ext?.google, getControl: () => control, now });
   const funciones = createFunciones({ db, escolar, audit, fetch: f, zona: env.ZONA_HORARIA || undefined, now });
+  const fotos = createFotos({ db, crypto, claudeTextos, audit, getControl: () => control, getPush: () => push, now });
   const conversa = createConversa({ db, env, fetch: f, config: config.voz.live, persona, control, audit, now });
   const mcp = createMcp({ db, notes, search, privacy, sessions, limiter, audit, env, now });
   const tts = createTts({ db, env, fetch: f, config: config.voz, privacy, now,
@@ -175,7 +177,7 @@ export async function buildContext({ db, env = process.env, fetch: f, now = () =
 
   const base = { db, env, config, permissions, persona, ownerId, providers, chain, keyless, privacy, quota, bus, state, router,
     notes, search, inbox, audit, tasks, direct, prepare, approvals, phone, pc, escenas, agent, pro, github, sessions, limiter, stt, tts, studio, browser, nav, escolar, chat, websearch, status, now, fts,
-    control, rutinas, repaso, claudeTextos, memoriaReparto, escolarCalendario, funciones, mcp, conversa };
+    control, rutinas, repaso, claudeTextos, memoriaReparto, escolarCalendario, funciones, mcp, conversa, fotos };
   let push = null;
   ext = buildExtensions({ ...base, getPush: () => push }, { fetch: f });
   const despertador = createDespertador({ env, bus, audit, getGoogle: () => ext?.google, now });
