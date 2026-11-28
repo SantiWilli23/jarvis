@@ -96,9 +96,10 @@ export function createChatService({ db, router, privacy, search, tasks, prepare,
         const out = await m?.intent?.({ userId, conversationId: conv, text: original, flagPrivate: !!flagPrivate, chatSolo, source, deviceId });
         if (!out) continue;
         const priv = !!(out.private ?? flagPrivate);
-        await saveMsg(userId, conv, "user", original, null, priv);
+        // `guardarUsuario` (opcional): lo mismo para la frase del señor (repaso por voz).
+        await saveMsg(userId, conv, "user", out.guardarUsuario ?? original, null, priv);
         // `guardar` (opcional): texto neutro que va a messages y al bus en vez de la respuesta (lo escolar).
-        const { guardar = out.reply, ...resto } = out;
+        const { guardar = out.reply, guardarUsuario, ...resto } = out;
         await saveMsg(userId, conv, "assistant", guardar, out.status, priv);
         bus?.emit("chat.done", { userId, text: guardar, provider: out.status });
         state(userId, "speaking");

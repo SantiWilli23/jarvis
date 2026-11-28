@@ -81,3 +81,12 @@ En /m, hoja Estudiar: elija materia y "Explicar" o "Apunte", y toque "Foto".
 La lee solo Claude en su PC (nunca Gemini, Groq ni otros). La foto se reduce en el teléfono (sin EXIF ni GPS), se
 guarda cifrada y se borra al leerla; sin leer, caduca a los 30 días. Con el PC apagado queda en espera. El texto
 queda cifrado hasta que lo borre. En el Atajo y en Telegram no viaja contenido. Requiere la app del PC actualizada.
+
+## Repaso por voz
+- "Pregúntame de historia", "hazme preguntas de biología"
+- Durante el repaso: "no sé", "paso", "repite", "¿cuál era la respuesta?", "terminamos", "basta"
+
+Usa las tarjetas pendientes de Repaso; si no hay, las pide a Claude en el PC (hay que repetir la frase al rato).
+Corrige sin modelo, por palabras clave y números; si duda, pregunta si cuenta. La fallada vuelve una vez al final y la
+nota cuenta el primer intento. Otra orden o una frase muy larga sale del repaso; caduca a los 5 minutos. Solo web y PC.
+Ni las preguntas ni lo que usted contesta se guardan en la conversación.
