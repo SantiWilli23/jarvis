@@ -90,6 +90,7 @@ export function createApp(ctx) {
   api.use("/repaso", auth, de(ctx.repaso, "routes"));
   api.use("/horario", auth, de(ctx.funciones?.horario, "routes")); // horario de clases (docs/FUNCIONES.md)
   api.use("/textos", auth, de(ctx.claudeTextos, "routes"));
+  api.use("/fotos", auth, de(ctx.fotos, "routes")); // fotos de estudio y apuntes
   api.use("/memoria-reparto", auth, de(ctx.memoriaReparto, "routes"));
   api.use("/estudio", auth, de(ctx.funciones?.estudio, "routes")); // modo estudio (docs/FUNCIONES.md)
   api.use("/nav", auth, navRoutes(ctx));        // historial y cancelar del navegador de Claude

@@ -32,6 +32,7 @@ setInterval(() => ctx.nav.sweep(ctx.ownerId).catch((e) => console.error("[nav]",
 const cada = (ms, nombre, fn) => setInterval(() => fn().catch((e) => console.error(`[${nombre}]`, e?.message)), ms).unref();
 cada(60_000, "rutinas", () => ctx.rutinas.tick(ctx.ownerId));
 cada(15_000, "textos", () => ctx.claudeTextos.tick(ctx.ownerId));
+cada(15_000, "fotos", () => ctx.fotos.tick(ctx.ownerId)); // encola las que esperaban al PC
 cada(3_600_000, "memoria", () => ctx.memoriaReparto.tick(ctx.ownerId));
 cada(3_600_000, "repaso", () => ctx.repaso.tick(ctx.ownerId));
 cada(60_000, "recordatorios", () => ctx.cron.recordatorios());

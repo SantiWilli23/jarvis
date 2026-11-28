@@ -22,8 +22,8 @@ export function buildDescribeArgs({ model = "sonnet" } = {}) {
   args.push("--model", sinOpus(model));
   return args;
 }
-export function buildDescribeStdin(jpeg) {
-  const content = [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: Buffer.from(jpeg).toString("base64") } }, { type: "text", text: PROMPT_CAPTURA }];
+export function buildDescribeStdin(jpeg, texto = PROMPT_CAPTURA) {
+  const content = [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: Buffer.from(jpeg).toString("base64") } }, { type: "text", text: texto }];
   return JSON.stringify({ type: "user", message: { role: "user", content } }) + "\n";
 }
 

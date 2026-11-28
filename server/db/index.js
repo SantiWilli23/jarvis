@@ -47,6 +47,7 @@ export async function migrate(db) {
   // Registro de uso del PC (capturas): solo fecha, tipo, dispositivo y ok (1/0, NULL = en curso). Nunca imagen ni descripción.
   for (const [col, ddl] of [["tipo", "TEXT"], ["device_id", "INTEGER"], ["ok", "INTEGER"], ["action_id", "INTEGER"]]) addColumn("claude_usage", col, ddl);
   addColumn("memoria_repartos", "nav_id", "INTEGER"); // tarea del navegador que lo atiende
+  addColumn("claude_textos", "con_imagen", "INTEGER NOT NULL DEFAULT 0"); // fotos: solo las toma un PC que sabe verlas
   addColumn("devices", "expires_at", "INTEGER"); // caducidad: solo sesiones web (90 días); pc/phone/shortcut = NULL
   const hay = await columnas(db, [...new Set(nuevas.map(([t]) => t))]);
   for (const [table, column, ddl] of nuevas) {

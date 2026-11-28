@@ -10,6 +10,7 @@ export const ESPERA_MS = 30 * MIN; // sin que el PC la tome
 export const CURSO_MS = 7 * MIN; // el PC corta a los 5 min
 export const RETENCION_MS = 30 * DIA;
 const POR_DIA = 40, MAX_CARGA = 60_000, MAX_RESULTADO = 40_000;
+export const MAX_IMAGEN = 2_100_000; // JPEG en base64 (~1,5 MB)
 const ABIERTOS = "estado IN ('pendiente','en_curso')";
 const ERRORES = ["sin_claude", "sin_cuota", "sin_login", "saturado", "tiempo", "herramienta", "error"];
 
@@ -19,6 +20,17 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
   const manejadores = new Map(); // tipo -> fn({id,userId,tipo,meta,estado,texto,error}); false o excepción = resultado inservible
   const abrir = (blob) => { try { return crypto.decrypt(blob); } catch { return null; } };
   const conPc = () => { agent.sweep(); const v = agent.view(); return !!v.online && !v.paused; };
+  // Solo la app del PC que lo declara al reclamar recibe pedidos con imagen (una vieja ni los ve).
+  const conImagenes = new Set();
+  const veImagenes = (userId) => conImagenes.has(Number(userId));
+
+  // La imagen no se conserva en la cola: se quita de la carga en cuanto el pedido se cierra (por la vía que sea).
+  async function soltarImagenes(userId) {
+    for (const f of await all(db, `SELECT id, carga FROM claude_textos WHERE user_id=? AND con_imagen=1 AND NOT (${ABIERTOS})`, [userId])) {
+      const { imagen: _i, ...resto } = abrir(f.carga) || {};
+      await run(db, "UPDATE claude_textos SET carga=?, con_imagen=0 WHERE id=?", [crypto.encrypt(resto), f.id]);
+    }
+  }
 
   async function entregar(t, estado, texto = "", error = null) {
     const h = manejadores.get(t.tipo);
@@ -38,30 +50,36 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
       const u = await run(db, `UPDATE claude_textos SET estado='vencida', terminado=? WHERE id=? AND ${ABIERTOS}`, [t, f.id]);
       if (u.changes) await entregar(f, "vencida");
     }
+    if (crypto.enabled) await soltarImagenes(userId);
   }
 
   // Para otros módulos. `texto` viaja por stdin a Claude; `meta` vuelve al manejador y no sale del servidor.
-  async function encolar({ userId, tipo, texto, meta = {} }) {
+  async function encolar({ userId, tipo, texto, meta = {}, imagen = null }) {
     if (await frenado(userId)) throw err(409, "frenado", MENSAJE_FRENO);
     if (!crypto.enabled) throw err(409, "sin_cifrado", "Falta la clave de cifrado (CONNECTIONS_KEY) en el servidor, señor.");
     if (!manejadores.has(tipo)) throw err(400, "tipo_desconocido", "No sé preparar eso, señor.");
     if (typeof texto !== "string" || !texto.trim()) throw err(400, "texto_vacio", "No hay nada que preparar, señor.");
     if (texto.length > MAX_CARGA) throw err(413, "texto_largo", "Es demasiado largo, señor.");
     if (!conPc()) throw err(409, "pc_apagado", "Su PC está apagado o Jarvis está en pausa allí, señor: esto solo lo hace Claude en el PC y no encolé nada. Enciéndalo y vuelva a pedírmelo.");
+    if (imagen != null) {
+      if (typeof imagen !== "string" || !imagen || imagen.length > MAX_IMAGEN) throw err(413, "imagen_grande", "La imagen es demasiado grande, señor.");
+      if (!veImagenes(userId)) throw err(409, "pc_sin_imagenes", "Actualice Jarvis en su PC para que Claude pueda ver fotos, señor.");
+    }
     await barrer(userId);
     const t = now();
     const n = Number((await get(db, "SELECT COUNT(*) AS n FROM claude_textos WHERE user_id=? AND creado>=?", [userId, t - DIA])).n);
     if (n >= POR_DIA) throw err(429, "tope_dia", `Llegué al tope de ${POR_DIA} pedidos de texto por día, señor.`);
-    const r = await run(db, "INSERT INTO claude_textos (user_id, tipo, carga, estado, creado, expira) VALUES (?,?,?,'pendiente',?,?)",
-      [userId, tipo, crypto.encrypt({ texto, meta }), t, t + ESPERA_MS]);
+    const r = await run(db, "INSERT INTO claude_textos (user_id, tipo, carga, estado, creado, expira, con_imagen) VALUES (?,?,?,'pendiente',?,?,?)",
+      [userId, tipo, crypto.encrypt({ texto, meta, ...(imagen ? { imagen } : {}) }), t, t + ESPERA_MS, imagen ? 1 : 0]);
     await audit?.log({ userId, action: "textos.encolar", detail: `${tipo} #${r.id}` });
     return { id: Number(r.id), estado: "pendiente" };
   }
 
-  async function claim(userId, deviceId) {
+  async function claim(userId, deviceId, imagenes = false) {
+    if (imagenes) conImagenes.add(Number(userId)); else conImagenes.delete(Number(userId));
     if (await frenado(userId)) return { task: null, reason: "frenado" };
     await barrer(userId);
-    const t = await get(db, "SELECT * FROM claude_textos WHERE user_id=? AND estado='pendiente' ORDER BY id LIMIT 1", [userId]);
+    const t = await get(db, "SELECT * FROM claude_textos WHERE user_id=? AND estado='pendiente' AND (con_imagen=0 OR ?=1) ORDER BY id LIMIT 1", [userId, imagenes ? 1 : 0]);
     if (!t) return { task: null };
     const carga = abrir(t.carga);
     if (!carga) {
@@ -71,8 +89,9 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
     // Una a la vez por dispositivo, en la misma sentencia.
     const u = await run(db, "UPDATE claude_textos SET estado='en_curso', tomado=?, device_id=? WHERE id=? AND estado='pendiente' AND NOT EXISTS (SELECT 1 FROM claude_textos WHERE device_id=? AND estado='en_curso')", [now(), deviceId, t.id, deviceId]);
     if (!u.changes) return { task: null };
-    const modelo = await elegirModelo?.(userId, { tipo: t.tipo, texto: carga.texto });
-    return { task: { id: Number(t.id), tipo: t.tipo, texto: carga.texto, ...(modelo ? { modelo } : {}) } };
+    // Con imagen siempre sonnet (nunca el barato ni Opus).
+    const modelo = carga.imagen ? "sonnet" : await elegirModelo?.(userId, { tipo: t.tipo, texto: carga.texto });
+    return { task: { id: Number(t.id), tipo: t.tipo, texto: carga.texto, ...(modelo ? { modelo } : {}), ...(carga.imagen ? { imagen: carga.imagen } : {}) } };
   }
 
   async function result(userId, deviceId, id, { estado, texto, error } = {}) {
@@ -91,6 +110,7 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
       final = "error";
       await run(db, "UPDATE claude_textos SET estado='error', error='respuesta_invalida' WHERE id=?", [id]);
     }
+    await soltarImagenes(userId);
     await audit?.log({ userId, action: "textos.resultado", detail: `#${id} ${final}` });
     return { ok: true };
   }
@@ -114,7 +134,7 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
   };
 
   return {
-    encolar, claim, result, lista, cancelar, conPc,
+    encolar, claim, result, lista, cancelar, conPc, veImagenes,
     registrar(tipo, fn) { manejadores.set(tipo, fn); },
     async tick(userId) {
       await barrer(userId);
@@ -130,7 +150,7 @@ export function createClaudeTextos({ db, crypto, bus, agent, audit = null, getCo
     agentRoutes() {
       const r = Router();
       r.use(express.json({ limit: "256kb" }));
-      r.post("/claim", wrap((req, uid) => claim(uid, req.device.id)));
+      r.post("/claim", wrap((req, uid) => claim(uid, req.device.id, req.body?.imagenes === true)));
       r.post("/:id/result", wrap((req, uid) => result(uid, req.device.id, Number(req.params.id) || 0, req.body || {})));
       return r;
     },

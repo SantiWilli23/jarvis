@@ -72,3 +72,12 @@ en "Estudiar". No hay pausa. Cancelar no detiene un temporizador ya puesto en el
 También se carga en /m, en Más, Horario: a mano, o pegando el texto para que lo lea Claude en el PC y luego
 confirmarlo. De 1 a 6 se entiende la tarde. Sale en "buenos días". Es contenido escolar: la respuesta no queda en
 la conversación, y al Atajo y a Telegram solo va cuántas clases hay. "¿Qué tengo mañana?" no es del horario.
+
+## Fotos de estudio y apuntes
+En /m, hoja Estudiar: elija materia y "Explicar" o "Apunte", y toque "Foto".
+- "Explícame esta foto", "guárdala como apunte de historia"
+- "¿Qué decía la foto de historia?", "mis apuntes de química"
+
+La lee solo Claude en su PC (nunca Gemini, Groq ni otros). La foto se reduce en el teléfono (sin EXIF ni GPS), se
+guarda cifrada y se borra al leerla; sin leer, caduca a los 30 días. Con el PC apagado queda en espera. El texto
+queda cifrado hasta que lo borre. En el Atajo y en Telegram no viaja contenido. Requiere la app del PC actualizada.
