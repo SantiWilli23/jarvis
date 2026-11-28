@@ -150,6 +150,17 @@ CREATE TABLE IF NOT EXISTS reminders (
   done INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
+-- Modo estudio (server/funciones/estudio.js)
+CREATE TABLE IF NOT EXISTS estudio_sesiones (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  materia TEXT,
+  minutos INTEGER NOT NULL,
+  inicio INTEGER NOT NULL,
+  fin INTEGER NOT NULL,
+  estado TEXT NOT NULL DEFAULT 'activa',
+  reminder_id INTEGER
+);
 CREATE TABLE IF NOT EXISTS connections (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,

@@ -15,7 +15,7 @@ const PESO = "(?:,? (?:(?:que )?(?:vale|valia|pondera|ponderaba)(?: (?:un|el))?|
 
 const raiz = (s) => plegar(s).trim().replace(/^(?:el |la |ramo (?:de )?)/, "");
 const canon = (s) => RAMOS.find(([, re]) => re.test(raiz(s)))?.[0] ?? null;
-const bonito = (s) => canon(s) ?? s.trim().replace(/^./, (c) => c.toUpperCase());
+export const bonito = (s) => canon(s) ?? s.trim().replace(/^./, (c) => c.toUpperCase());
 export const fmt = (n) => n.toFixed(1).replace(".", ",");
 const redondear = (n) => Math.round(n * 10 + 1e-7) / 10;
 

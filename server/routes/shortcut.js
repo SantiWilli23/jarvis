@@ -52,7 +52,8 @@ export function shortcutRoutes(ctx) {
       const reply = shortReply(out.reply, voz ? MAX_REPLY - 1 : MAX_REPLY); // con "…" no pasa del máximo de la voz
       if (req.query.format === "text" || /text\/plain/.test(req.get("accept") || "")) return res.type("text/plain; charset=utf-8").send(reply);
       const audio = voz ? await audioDe(ctx, req.user.id, { text, out, reply, flag: !!b.private }) : null;
-      res.json({ status: out.status, reply, speak: reply, ...audio });
+      const timer = out.temporizador_min ? { temporizador_min: out.temporizador_min } : null; // modo estudio
+      res.json({ status: out.status, reply, speak: reply, ...timer, ...audio });
     } catch (e) { next(e); }
   });
   return r;

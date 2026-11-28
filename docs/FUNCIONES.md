@@ -52,3 +52,13 @@ Montos enteros: "2.000", "$1.500", "2 mil", "mil quinientos", "dos lucas", "una 
 Un número menor que 100 sin "$", "pesos" o "lucas" no se registra, ni lo que hable de horas, minutos, tiempo,
 batería o datos. La mesada es manual; se suma sola solo si se da monto y día, a partir del día siguiente.
 Saldo = ingresos + mesadas sumadas - gastos.
+
+## Modo estudio
+- "A estudiar 25 minutos", "estudiemos 40 minutos de mate", "pomodoro" (25 y 5 de descanso)
+- "¿Cuánto me queda?" (solo con una sesión en marcha), "terminé de estudiar", "cancela el estudio"
+- "¿Cuál es mi racha?"
+
+El aviso del final es un recordatorio normal; con el PC encendido también pone su temporizador, y el Atajo recibe
+`temporizador_min`. "A estudiar" o "modo estudio" sin minutos siguen lanzando la escena, que además registra 50
+minutos. La racha son días seguidos (hora de Chile) con al menos una sesión completa. En /m la cuenta regresiva está
+en "Estudiar". No hay pausa. Cancelar no detiene un temporizador ya puesto en el PC o el iPhone.
