@@ -2,8 +2,10 @@
 // No usa Web Speech API de reconocimiento: la transcripción la hace el servidor (Groq Whisper).
 
 import { getToken } from "./api.js";
+import { piperListo, sintetizar, cancelarPiper, frases } from "./piper.js";
 
 const MAX_MS = 30000;
+const ESPERA_PIPER_MS = 8000; // una frase que tarde más la dice la voz del navegador
 
 function pickMime() {
   if (typeof MediaRecorder === "undefined") return "";
@@ -146,9 +148,16 @@ function reproducir(a, blob, soltables) {
 }
 const delNavegador = (texto, priv) => new Promise((res) => { let hecho = false; speakBrowser(texto, () => { if (!hecho) { hecho = true; res(); } }, priv); });
 
+// El audio de Piper si llega a tiempo; si no, null.
+function aTiempo(audio) {
+  let reloj;
+  return Promise.race([audio, new Promise((res) => { reloj = setTimeout(res, ESPERA_PIPER_MS, null); })]).finally(() => clearTimeout(reloj));
+}
+
 let cortar = null; // aborta las descargas y suelta el audio de lo que se esté diciendo
 
-// Dice el texto. Si el chat ya trajo voz.partes, pide todas a la vez (GET /api/tts/:id) y las reproduce en orden;
+// Dice el texto. Con la voz Piper ya lista, todo (también lo privado) se genera en el aparato y no se pide nada
+// al servidor. Si no: si el chat ya trajo voz.partes, pide todas a la vez (GET /api/tts/:id) y las reproduce en orden;
 // la parte que no dé audio se lee con la voz del navegador. Sin partes: POST /api/tts (204 o fallo = voz del navegador).
 // llama a onEnd al terminar (o enseguida si no hay nada con qué hablar).
 export function speak(msg, onEnd, priv = false, voz = null) {
@@ -161,7 +170,8 @@ export function speak(msg, onEnd, priv = false, voz = null) {
   const a = getPlayer();           // se crea dentro del gesto del usuario
   a.onended = a.onerror = null;
   const ctl = new AbortController(), soltables = new Set();
-  cortar = () => { ctl.abort(); a.onended = a.onerror = null; for (const u of soltables) URL.revokeObjectURL(u); soltables.clear(); };
+  const piper = piperListo(); // solo si ya está lista al empezar
+  cortar = () => { ctl.abort(); if (piper) cancelarPiper(); a.onended = a.onerror = null; for (const u of soltables) URL.revokeObjectURL(u); soltables.clear(); };
   const auth = { authorization: `Bearer ${getToken()}` };
   const audioDe = async (url, opciones) => {
     try {
@@ -169,13 +179,13 @@ export function speak(msg, onEnd, priv = false, voz = null) {
       return res.status === 200 ? await res.blob() : null;
     } catch { return null; }
   };
-  const partes = !priv && Array.isArray(voz?.partes) ? voz.partes.filter((p) => p?.id != null && p.texto) : [];
-  const trozos = !priv && voz?.navegador ? [{ texto: msg, audio: null }] : partes.length
+  const partes = !piper && !priv && Array.isArray(voz?.partes) ? voz.partes.filter((p) => p?.id != null && p.texto) : [];
+  const trozos = piper ? frases(msg).map((texto) => ({ texto, audio: sintetizar(texto) })) : !priv && voz?.navegador ? [{ texto: msg, audio: null }] : partes.length
     ? partes.map((p) => ({ texto: p.texto, audio: audioDe(`/api/tts/${encodeURIComponent(p.id)}`, { headers: auth }) }))
     : [{ texto: msg, audio: audioDe("/api/tts", { method: "POST", headers: { "content-type": "application/json", ...auth }, body: JSON.stringify({ text: msg, private: !!priv }) }) }];
   (async () => {
     for (const trozo of trozos) {
-      const blob = await trozo.audio;
+      const blob = await (piper ? aTiempo(trozo.audio) : trozo.audio);
       if (me !== token) return;    // otro habla o lo cortaron
       const sono = blob ? await reproducir(a, blob, soltables) : false;
       if (me !== token) return;

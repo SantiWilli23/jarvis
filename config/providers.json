@@ -12,6 +12,7 @@
   "voz": {
     "nota": "Cadena de voz: frases pregrabadas > Gemini TTS > MiniMax (apagado, de pago) > voz del navegador. Lo privado nunca sale a Gemini ni a MiniMax. Gemini TTS apagado a propósito: gratis da muy pocos audios al día y tarda; habla la voz del navegador y Enceladus queda en las pregrabadas (scripts/gen-frases.mjs). Para volver: gemini.enabled true.",
     "max_caracteres": 400,
+    "piper": { "gravedad": 2, "velocidad": 1.2, "cuerpo": 0, "length_scale": 0.8333 },
     "cachear": ["Hola señor."],
     "live": { "enabled": true, "modelo": "gemini-3.8-live", "voz": "Enceladus", "tope_minutos_dia": 60, "max_min_sesion": 15 },
     "gemini": { "enabled": false, "modelo": "gemini-2.5-flash-preview-tts", "voz": "Enceladus", "tope_dia": 30 },

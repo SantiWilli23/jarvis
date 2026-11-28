@@ -5,6 +5,7 @@ import { store, setState, subscribe, LABELS, VISUAL } from "./state.js";
 import { initOrb, setVisual } from "./orb.js";
 import { canRecord, startRecording, speak, stopSpeaking, desbloquearVoz, ocupado as vozOcupada, enCharla } from "./voice.js";
 import { iniciarEscucha } from "./wake/escucha-m.js";
+import { prepararPiper } from "./piper.js";
 import "./musica.js";
 import "./juegos.js";
 import { pintarNav, limpiarFuentes, botonEnlace, botonPro } from "./nav.js";
@@ -271,6 +272,8 @@ async function enter() {
   try { const { approvals } = await pendingApprovals(); if (approvals[0]) setApproval(approvals[0]); } catch { /* sin pendientes */ }
   connectWs(onWs);
   say("Jarvis", "A su servicio, señor.");
+  // Voz Piper: en el PC se descarga sola; en el teléfono solo si ya se pidió (Más, Configuración).
+  prepararPiper({ permiso: !document.body.classList.contains("movil") && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) });
 }
 
 $("loginform").addEventListener("submit", async (e) => {

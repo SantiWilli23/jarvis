@@ -29,6 +29,7 @@ import { agentNavRoutes, navRoutes } from "./routes/nav.js";
 import { escolarRoutes } from "./routes/escolar.js";
 import { agentMemoriaRoutes } from "./routes/agent-memoria.js";
 import { createWake, DETECTOR } from "./routes/wake.js";
+import { createVoz } from "./routes/voz.js";
 
 const WEB = fileURLToPath(new URL("../web", import.meta.url));
 
@@ -100,6 +101,7 @@ export function createApp(ctx) {
   api.use("/settings", auth, settingsRoutes(ctx));
   api.use("/stt", auth, sttRoutes(ctx));
   api.use("/wake", auth, wake.routes());       // modelos de "Hey Jarvis": solo con sesión
+  api.use("/voz", auth, (ctx.vozPiper ?? createVoz()).routes()); // voz Piper: motor (GPL) y modelo, solo con sesión
   api.use("/tts", auth, ttsRoutes(ctx));
   api.use("/tasks", auth, taskRoutes(ctx));
   api.use("/memory", auth, memoryRoutes(ctx));

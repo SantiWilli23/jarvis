@@ -38,6 +38,17 @@ test("sirve la copia al instante y la renueva por detrás; un 404 o sin red no l
   assert.equal((await s.pedir("/js/main.js")).cuerpo, "nuevo");
 });
 
+test("al activar conserva la caché de la voz y la de la escucha; borra las viejas", async () => {
+  const borradas = [], oyentes = {};
+  let fin;
+  const caches = { keys: async () => ["jarvis-shell-v1", "jarvis-wake-v1", "jarvis-voz-v1"], delete: async (k) => { borradas.push(k); } };
+  new Function("self", "caches", "fetch", "location", fuente)({ addEventListener: (t, fn) => { oyentes[t] = fn; }, clients: { claim: async () => {} } }, caches, null, {});
+  oyentes.activate({ waitUntil: (p) => { fin = p; } });
+  await fin;
+  assert.deepEqual(borradas, ["jarvis-shell-v1"]);
+  for (const f of ["piper", "piper-worker", "piper-dsp"]) assert.ok(fuente.includes(`"/js/${f}.js"`), f);
+});
+
 test("nunca atiende /api, /ws, datos ni envíos", async () => {
   const s = montar();
   for (const r of ["/api/status", "/api/tts/abc", "/health", "/ws", "/oauth/info", "/mcp", "/vendor/ort/ort.wasm"]) assert.equal(await s.pedir(r), null, r);

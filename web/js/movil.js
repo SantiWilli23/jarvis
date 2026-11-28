@@ -5,6 +5,7 @@ import { store, setState } from "./state.js";
 import { showApproval } from "./panels.js";
 import { proAbrir, proCerrar, proElegir } from "./movil-pro.js";
 import { initAccionesPc, refrescarAccionesPc } from "./acciones-pc.js";
+import { prepararPiper } from "./piper.js";
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -179,6 +180,18 @@ async function renderDespertador() {
 // Abrir desde una notificación: /m#aprobacion-<id> muestra la tarjeta pendiente.
 window.addEventListener("hashchange", () => { if (/^#aprobacion-/.test(location.hash)) refreshApprovals(); });
 if (/^#aprobacion-/.test(location.hash)) setTimeout(refreshApprovals, 800);
+// Voz Piper en el teléfono: se descarga solo al pedirlo; después carga desde la caché.
+const VOZ_PIPER = {
+  cargando: "Voz de Jarvis: preparando… (no cierre Jarvis)",
+  lista: "Voz de Jarvis: lista",
+  error: "Voz de Jarvis: no se pudo. Tocar para reintentar",
+};
+window.addEventListener("jarvis:piper", (e) => {
+  const b = $("mpiper");
+  b.textContent = VOZ_PIPER[e.detail.estado];
+  b.disabled = e.detail.estado !== "error";
+});
+$("mpiper").addEventListener("click", () => prepararPiper({ permiso: true }));
 $("mdesk").addEventListener("click", () => {
   safe(() => localStorage.setItem("jarvis_vista", "escritorio"));
   location.href = "/";

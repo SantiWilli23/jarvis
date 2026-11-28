@@ -117,6 +117,49 @@ test("privado: solo una voz local; sin ninguna local no se lee", async () => {
   assert.equal(leido.length, 1);
 });
 
+// Voz Piper con un worker falso: la frase "falla" no da audio.
+const delWorker = [];
+let mudo = false;
+class WorkerFalso {
+  postMessage(m) {
+    delWorker.push(m);
+    if (m.tipo === "cargar") setImmediate(() => this.onmessage({ data: { tipo: "listo" } }));
+    if (m.tipo === "decir" && !mudo) for (const f of m.frases) setImmediate(() => this.onmessage({ data: { tipo: "audio", id: f.id, wav: f.texto.includes("falla") ? null : new ArrayBuffer(44) } }));
+  }
+  terminate() {}
+}
+
+test("Piper: sin Worker queda inactivo; listo, habla todo sin pedir audio al servidor, cae al navegador y se cancela", async () => {
+  const { prepararPiper, piperListo } = await import("../web/js/piper.js");
+  assert.equal(await prepararPiper({ permiso: true }), false);
+  const real = globalThis.fetch;
+  globalThis.Worker = WorkerFalso;
+  try {
+    assert.equal(await prepararPiper(), false); // sin permiso ni descarga previa
+    globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ort: "1", motor: "1", modelos: {}, voz: {} }) });
+    assert.equal(await prepararPiper({ permiso: true }), true);
+    assert.equal(piperListo(), true);
+  } finally { globalThis.fetch = real; delete globalThis.Worker; }
+  delWorker.length = 0;
+  await decir("Esta es una nota privada. Esta otra frase falla del todo.", true, VOZ);
+  assert.deepEqual(pedidos, []);                       // ni POST /api/tts ni partes
+  assert.equal(sonado.length, 1);
+  assert.deepEqual(leido.map((l) => l.texto), ["Esta otra frase falla del todo."]);
+  assert.equal(delWorker.filter((m) => m.tipo === "decir").length, 1); // todas las frases juntas
+  await decir("Hola señor.", false, { navegador: true });
+  assert.equal(sonado.length, 2);
+  mudo = true; delWorker.length = 0; leido = [];
+  let fin = false;
+  speak("Una frase que se queda esperando.", () => { fin = true; });
+  await tic();
+  stopSpeaking();
+  await tic();
+  assert.deepEqual(delWorker.map((m) => m.tipo).slice(-2), ["decir", "cancelar"]);
+  assert.equal(fin, false);
+  assert.equal(leido.length, 0);
+  assert.equal(ocupado(), false);
+});
+
 test("/status: varios pedidos seguidos hacen una sola llamada", async () => {
   const { pedirStatus } = await import("../web/js/api.js");
   const real = globalThis.fetch;
