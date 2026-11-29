@@ -47,7 +47,9 @@ test("rutas: solo con sesión, lista cerrada, sha256 verificado y una sola desca
     assert.equal(cookie.status, 200);
     assert.match(cookie.headers.get("content-type"), /javascript/);
     assert.match(await cookie.text(), /export default createPiperPhonemize;\n$/);
-    const estado = await (await s.pedir("/estado")).json();
+    const resEstado = await s.pedir("/estado"); // con Authorization y sin cookie: la devuelve para el import() del motor
+    assert.match(resEstado.headers.get("set-cookie"), new RegExp(`^jarvis_sid=${encodeURIComponent(s.token)};.*HttpOnly; SameSite=Strict`));
+    const estado = await resEstado.json();
     assert.deepEqual([estado.ort, estado.motor, estado.voz.gravedad, estado.voz.velocidad], ["9.9.9", "1.2.3", 2, 1.2]);
     assert.equal(bajadas.length, 0); // el estado no descarga
     const w = await s.pedir("/motor/piper_phonemize.wasm");

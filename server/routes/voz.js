@@ -9,6 +9,7 @@ import { mkdir, open, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sessionCookie } from "../auth/middleware.js";
 
 const raiz = fileURLToPath(new URL("../..", import.meta.url));
 const ORIGEN = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/";
@@ -76,7 +77,11 @@ export function createVoz({
   function routes() {
     const r = Router();
     // No descarga nada: el modelo se busca cuando el aparato lo pide.
-    r.get("/estado", (_req, res) => res.json({ ort: version(ortDir), motor: version(motorDir), modelos, voz }));
+    r.get("/estado", (req, res) => {
+      // El import() del motor no puede mandar Authorization, va con la cookie: se renueva aquí por si la sesión ya no la tiene.
+      res.append("Set-Cookie", sessionCookie(req, req.sessionToken));
+      res.json({ ort: version(ortDir), motor: version(motorDir), modelos, voz });
+    });
     r.get("/motor/:archivo", async (req, res, next) => {
       try {
         const { archivo } = req.params;
