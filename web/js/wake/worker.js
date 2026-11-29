@@ -35,7 +35,7 @@ self.onmessage = async ({ data }) => {
     else if (data.tipo === "audio" && detector) {
       const oido = await detector.procesar(data.bloque);
       if (depurar) self.postMessage({ tipo: "puntaje", puntaje });
-      if (oido) self.postMessage({ tipo: "oido", gen: data.gen });
+      if (oido) self.postMessage({ tipo: "oido", gen: data.gen, puntaje });
     }
   } catch (e) {
     self.postMessage({ tipo: "error", msg: String(e?.message || e).slice(0, 200) });
