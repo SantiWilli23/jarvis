@@ -66,6 +66,41 @@ La primera vez, ejecútelo tocándolo dentro de Atajos y acepte los permisos (mi
 Con el teléfono bloqueado, iOS puede pedir que lo desbloquee antes de seguir, según cómo lo lance y sus ajustes
 de Siri (permitir Siri con el iPhone bloqueado).
 
+## 3b. "Hey Jarvis" desde otras apps con iOS 16 (iPhone 12)
+
+La página de Jarvis no puede escuchar mientras usa otra app. Lo hace **Control por voz**, una función del
+iPhone. En iOS 16 no existen los "Atajos de voz" (llegan con iOS 18).
+
+> **No probado.** Falta ver si funciona bien con reels sonando, dentro de un juego y si el dictado del Atajo
+> convive con Control por voz.
+
+**Atajo de una sola vuelta.** Duplique el Atajo **Jarvis**, nómbrelo **Jarvis al vuelo**, saque el bloque
+**Repetir** (deje los de dentro) y cambie **Mostrar alerta** por **Hablar texto** "No pude, señor". No añada
+**Abrir app**.
+
+**La frase "Hey Jarvis".**
+1. Ajustes > General > Teclado: active **Activar dictado** y añada **Español** si falta.
+2. Ajustes > Accesibilidad > **Control por voz** > **Configurar Control por voz**. La primera vez descarga datos
+   por wifi. Elija idioma Español (México o Estados Unidos).
+3. Dentro de Control por voz: **Personalizar comandos** > **Crear nuevo comando**. Frase: `Hey Jarvis`.
+   Acción: **Ejecutar atajo** > **Jarvis al vuelo**. Aplicación: cualquiera.
+4. Para que no estorbe: en Control por voz, deje **Mostrar números / cuadrícula** sin superposición, y en
+   Personalizar comandos puede desactivar los grupos que no use.
+
+Diga "Hey Jarvis", espere el cuadro de dictado, pida lo suyo y cállese.
+
+**Encender y apagar el micrófono sin abrir ninguna app.**
+- Por voz: "Oye Siri, activa Control por voz" / "Oye Siri, desactiva Control por voz".
+- Con el botón: Ajustes > Accesibilidad > **Función rápida** (abajo del todo) > marque **Control por voz**.
+  Después, tres clics al botón lateral lo encienden o apagan.
+- **Widget (por comprobar):** en la app Atajos, cree un atajo, toque **Añadir acción** y busque
+  `control por voz`. Si aparece **Configurar Control por voz**, elija **Alternar**, llame al atajo **Micro** y
+  añada el widget **Atajos** a la pantalla de inicio con él. Si la acción no aparece en su iPhone, con iOS 16 no
+  hay widget que lo apague: use la voz o los tres clics.
+
+**Con iOS 18 o posterior** (el iPhone 12 puede actualizarse gratis) existen los **Atajos de voz**, que escuchan
+solo su frase y estorban menos que Control por voz.
+
 ## 4. Qué voz va a oír
 - Lo normal: la voz de Jarvis (Enceladus).
 - La voz del iPhone cuando la respuesta es **privada** (no se envía a ningún servicio de voz externo), cuando se
