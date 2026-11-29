@@ -4,6 +4,7 @@
 import { getToken } from "./api.js";
 import { piperListo, sintetizar, cancelarPiper, frases } from "./piper.js";
 
+const diagVoz = (detail) => { try { window.dispatchEvent(new CustomEvent("jarvis:voz-diag", { detail })); } catch { /* sin window */ } }; // solo números y estados
 const MAX_MS = 30000;
 const ESPERA_PIPER_MS = 8000; // una frase que tarde más la dice la voz del navegador
 
@@ -103,18 +104,21 @@ try { window.speechSynthesis?.getVoices(); } catch { /* sin voz o sin window */ 
 // Voz del navegador (último recurso): tono bajo y calmado. Lo privado, sin voz local, no se lee.
 function speakBrowser(msg, end, priv) {
   try {
-    if (!window.speechSynthesis) return end();
+    if (!window.speechSynthesis) { diagVoz({ motor: "navegador", ev: "sin_sintesis" }); return end(); }
     const u = new SpeechSynthesisUtterance(msg);
     const voice = pickVoice(priv);
-    if (priv && !voice) return end();
+    if (priv && !voice) { diagVoz({ motor: "navegador", ev: "sin_voz_local" }); return end(); }
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "es-ES";
     u.rate = 0.88; u.pitch = 0.7;
     // Seguro por si Safari nunca dispara onend
-    const seguro = setTimeout(end, Math.max(4000, msg.length * 120));
-    u.onend = u.onerror = () => { clearTimeout(seguro); end(); };
+    const pedido = Date.now(), fin = (por) => { diagVoz({ motor: "navegador", ev: "fin", por, ms: Date.now() - pedido }); end(); };
+    const seguro = setTimeout(fin, Math.max(4000, msg.length * 120), "temporizador");
+    u.onstart = () => diagVoz({ motor: "navegador", ev: "onstart", ms: Date.now() - pedido });
+    u.onend = () => { clearTimeout(seguro); fin("onend"); };
+    u.onerror = () => { clearTimeout(seguro); fin("error"); };
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
-  } catch { end(); }
+  } catch { diagVoz({ motor: "navegador", ev: "fin", por: "excepcion" }); end(); }
 }
 
 // Un solo <audio> reutilizado: se "desbloquea" en el primer toque (iOS) y luego sirve para todo el audio del servidor.
@@ -134,12 +138,14 @@ export function desbloquearVoz() {
 }
 
 // Reproduce un audio; resuelve true si sonó entero y false si no se pudo.
-function reproducir(a, blob, soltables) {
+function reproducir(a, blob, soltables, motor) {
   return new Promise((res) => {
     const url = URL.createObjectURL(blob);
     soltables.add(url);
     let hecho = false;
-    const fin = (ok) => { if (hecho) return; hecho = true; soltables.delete(url); URL.revokeObjectURL(url); res(ok); };
+    const pedido = Date.now();
+    a.onplaying = () => { a.onplaying = null; diagVoz({ motor, ev: "onstart", ms: Date.now() - pedido }); };
+    const fin = (ok) => { if (hecho) return; hecho = true; diagVoz({ motor, ev: "fin", por: ok ? "onend" : "error", ms: Date.now() - pedido }); soltables.delete(url); URL.revokeObjectURL(url); res(ok); };
     a.onended = () => fin(true);
     a.onerror = () => fin(false);
     a.src = url;
@@ -187,7 +193,7 @@ export function speak(msg, onEnd, priv = false, voz = null) {
     for (const trozo of trozos) {
       const blob = await (piper ? aTiempo(trozo.audio) : trozo.audio);
       if (me !== token) return;    // otro habla o lo cortaron
-      const sono = blob ? await reproducir(a, blob, soltables) : false;
+      const sono = blob ? await reproducir(a, blob, soltables, piper ? "piper" : "audio") : false;
       if (me !== token) return;
       if (!sono) await delNavegador(trozo.texto, !!priv);
       if (me !== token) return;

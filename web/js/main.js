@@ -5,6 +5,7 @@ import { store, setState, subscribe, LABELS, VISUAL } from "./state.js";
 import { initOrb, setVisual } from "./orb.js";
 import { canRecord, startRecording, speak, stopSpeaking, desbloquearVoz, ocupado as vozOcupada, enCharla } from "./voice.js";
 import { iniciarEscucha } from "./wake/escucha-m.js";
+import { anotar } from "./wake/diag.js";
 import { prepararPiper } from "./piper.js";
 import "./musica.js";
 import "./juegos.js";
@@ -151,14 +152,17 @@ function afterSpeech() {
   if (store.state === "speaking") setState("idle");
 }
 async function converse(text, priv) {
-  if (!text.trim() || busy) return;
+  if (!text.trim()) return;
+  if (busy) { $("slabel").textContent = "Aún estoy con lo anterior"; return false; } // no se descarta en silencio
   cortarCharla();
   busy = true;
   pedido = text;
   say("Usted", text);
   setState("thinking");
+  const t0 = Date.now();
   try {
     const r = await sendChat(text, priv, store.convId, motorEfectivo(), !priv);
+    anotar("chat", { ms: Date.now() - t0, http: 200, estado: r.status });
     store.convId = r.conversationId || store.convId;
     activeProvider = r.provider || null;
     if (r.status === "ok" && r.provider) lastUsed = r.provider;
@@ -181,6 +185,7 @@ async function converse(text, priv) {
     }
     accionesDeMensaje(r);
   } catch (e) {
+    anotar("chat", { ms: Date.now() - t0, http: e.status || 0, estado: "error" });
     setState("sin_cuota");
     say("Jarvis", e.status === 401 ? "Su sesión terminó, señor." : "No pude comunicarme con el servidor, señor.");
     setTimeout(() => { if (store.state === "sin_cuota") setState("idle"); }, 4000);
@@ -311,6 +316,9 @@ initOrb($("orb"));
 if (document.body.classList.contains("movil")) {
   escucha = iniciarEscucha({
     say, transcribe, converse, setState, store, subscribe, desbloquearVoz,
+    decir: (txt) => { say("Jarvis", txt); if (!busy && ["idle", "listening"].includes(store.state)) { setState("speaking"); speak(txt, afterSpeech); } },
+    callar: () => { stopSpeaking(); if (["thinking", "speaking"].includes(store.state)) setState("idle"); },
+    hablando: () => store.state === "speaking",
     ocupada: () => busy || !!recorder || vozOcupada() || ["thinking", "speaking", "permiso"].includes(store.state),
   });
 } else $("orb").addEventListener("click", onOrb);

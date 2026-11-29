@@ -32,12 +32,12 @@ function sesionCaida() {
   return confirmando;
 }
 
-export async function api(path, { method = "GET", body, raw, headers = {}, auth = true } = {}) {
+export async function api(path, { method = "GET", body, raw, headers = {}, auth = true, signal } = {}) {
   const h = { "x-requested-with": "jarvis", ...headers };
   if (auth && getToken()) h.authorization = `Bearer ${getToken()}`;
   let payload = raw;
   if (body !== undefined) { h["content-type"] = "application/json"; payload = JSON.stringify(body); }
-  const res = await fetch(`/api${path}`, { method, headers: h, body: payload });
+  const res = await fetch(`/api${path}`, { method, headers: h, body: payload, signal });
   let data = null;
   try { data = await res.json(); } catch { /* sin cuerpo */ }
   if (res.status === 401 && auth && path !== "/auth/login" && path !== "/auth/logout") await sesionCaida();
@@ -67,7 +67,7 @@ export const runTool = (name, args = {}) => api(`/tools/${name}`, { method: "POS
 export const googleStart = () => api("/connect/google/start", { method: "POST", body: {} });
 export const getSettings = () => api("/settings");
 export const putSettings = (modo) => api("/settings", { method: "PUT", body: { modo } });
-export const transcribe = (blob) => api("/stt", { method: "POST", raw: blob, headers: { "content-type": blob.type || "audio/mp4" } });
+export const transcribe = (blob, { signal } = {}) => api("/stt", { method: "POST", signal, raw: blob, headers: { "content-type": blob.type || "audio/mp4" } });
 export const decideApproval = (id, approve) => api(`/approvals/${id}`, { method: "POST", body: { approve } });
 export const pendingApprovals = () => api("/approvals");
 export const deleteTask = (id) => api(`/tasks/${id}`, { method: "DELETE" });
